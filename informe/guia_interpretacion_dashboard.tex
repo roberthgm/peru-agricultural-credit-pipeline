@@ -1,0 +1,564 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{fancyhdr}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{hyperref}
+
+\definecolor{verde}{HTML}{1F7A5A}
+\definecolor{coral}{HTML}{F26B3A}
+\definecolor{gris}{HTML}{5B6B66}
+\definecolor{fondo}{HTML}{EEF6F1}
+\hypersetup{colorlinks=true, linkcolor=verde, urlcolor=verde}
+
+\titleformat{\section}{\Large\bfseries\color{verde}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{gris}}{}{0em}{}
+\setlist{itemsep=2pt, topsep=4pt}
+\captionsetup{font=small, labelfont=bf}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}p{1.7cm}}
+
+\newcommand{\clave}[1]{\par\smallskip\noindent\colorbox{fondo}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep}\small\textbf{Lectura clave.} #1\end{minipage}}\par\smallskip}
+
+\pagestyle{fancy}
+\fancyhead[L]{DATA SCIENCE I}
+\fancyhead[C]{FINESI}
+\fancyhead[R]{\today}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\begin{document}
+
+\noindent\textbf{National University of the Altiplano}\\
+\textbf{Faculty of Statistical Engineering and Computer Science}\\
+\textbf{Teacher:} Fred Torres Cruz \quad \textbf{Author:} Roberth Carlos GONZALES MAURICIO
+
+\bigskip
+\noindent{\LARGE\bfseries\color{verde} Guía de interpretación del dashboard}\\[2pt]
+{\large Acceso a crédito de pequeños y medianos productores agropecuarios · ENA 2014--2025}
+
+\bigskip
+\noindent Esta guía explica, sección por sección, qué muestra cada gráfico y tabla del dashboard en Plotly Dash y cómo leer sus resultados,
+incluida cada opción de los selectores. Todos los porcentajes de la sección \emph{Datos} están ponderados con el factor de expansión del INEI
+y representan a la población de pequeños y medianos productores; las métricas del \emph{Modelo} e \emph{Interpretación} se calculan sobre
+los 9\,969 productores de prueba, que el modelo nunca vio.
+
+\tableofcontents
+
+%=====================================================================
+\section{Cómo leer los indicadores}
+\begin{itemize}
+  \item \textbf{Acceso a crédito}: el productor \emph{solicitó y obtuvo} un crédito en los últimos 12 meses (preguntas P901 y P902 de la ENA).
+  \item \textbf{Puntos porcentuales (pp)}: diferencia entre dos porcentajes. Pasar de 8\,\% a 12\,\% es un aumento de 4 pp.
+  \item \textbf{AUC-ROC}: probabilidad de que el modelo asigne más probabilidad a un productor con crédito que a uno sin crédito. 0.5 es azar; 1 es perfecto.
+  \item \textbf{AUC-PR}: precisión promedio al buscar productores con crédito. Al azar vale lo mismo que la proporción con crédito (0.119), por eso se compara contra ese valor.
+  \item \textbf{SHAP}: reparte cada predicción entre las variables. Un valor positivo empuja la probabilidad de crédito hacia arriba; uno negativo, hacia abajo.
+        Está en escala log-odds: +0.4 multiplica la razón de probabilidades por $e^{0.4}\approx1.5$; $-1.0$ la multiplica por $e^{-1}\approx0.37$.
+  \item \textbf{Asociación no es causalidad}: los resultados muestran qué características acompañan al acceso a crédito, no que lo provoquen.
+\end{itemize}
+
+%=====================================================================
+\section{Resumen}
+
+\subsection{Indicadores principales}
+\noindent\begin{tabularx}{\linewidth}{@{}l r Y@{}}
+\toprule
+Indicador & Valor & Interpretación \\
+\midrule
+Registros procesados & 6\,288\,812 & Filas originales de la ENA 2014--2024 (3\,843\,598) y de la ENA 2025 (2\,445\,214). \\
+Productores en el modelo & 49\,837 & Muestra estratificada tras la limpieza, con la que se entrenó y evaluó el modelo. \\
+AUC-ROC & 0.801 & En 8 de cada 10 pares (uno con crédito y otro sin él) el modelo ordena correctamente: 0.301 por encima del azar. \\
+AUC-PR & 0.371 & 3.1 veces el valor que se obtendría al azar (0.119). \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Lo que más cambia la probabilidad de crédito}
+Muestra los siete factores con mayor efecto en puntos porcentuales (detalle en la Sección~\ref{sec:efectos}). La superficie cosechada encabeza
+la lista (+6.2 pp al pasar de 0.29 a 2.5 ha), seguida de pertenecer a una asociación (+5.6), recibir capacitación (+4.4) y usar fertilizantes (+4.2).
+\clave{el acceso al crédito depende primero de la escala de producción y luego de la organización y la tecnificación del productor.}
+
+\subsection{Capacidad de distinguir (medidor)}
+El medidor muestra el AUC-ROC de 0.801 sobre una escala de 0.5 (azar) a 1 (perfecto). La aguja está en el tramo alto: el modelo separa bien a los
+productores con y sin crédito, aunque no de forma perfecta, porque el acceso depende también de factores que la encuesta no mide (historial crediticio,
+garantías, oferta de entidades financieras en la zona).
+
+\subsection{Acceso a crédito por año}
+Se interpreta en detalle en la Sección~\ref{sec:anio}.
+
+\subsection{Productores con crédito (dona)}
+De los 9\,969 productores de prueba, 1\,187 tienen crédito (11.9\,\%) y 8\,782 no. Esta proporción es el punto de partida del modelo:
+un clasificador que siempre dijera ``sin crédito'' acertaría el 88\,\% de las veces sin aportar nada, por eso no se usa el accuracy como métrica principal.
+
+%=====================================================================
+\section{Procedimiento}
+
+\subsection{Cómo se hizo (9 pasos)}
+\noindent\begin{tabularx}{\linewidth}{@{}r l Y R@{}}
+\toprule
+\# & Paso & Qué se hizo & Resultado \\
+\midrule
+1 & Recolección & Microdatos de la ENA del INEI: 2014--2024 y 2025. & 6\,288\,812 \\
+2 & Organización & Conversión a formato columnar y carga en una base de datos SQL. & 11 años \\
+3 & Integración & Una fila por productor y año; cultivos, hogar y animales resumidos por productor. & 341\,211 \\
+4 & Población de estudio & Pequeños y medianos productores en los años con crédito y superficie. & 217\,535 \\
+5 & Limpieza & 8 reglas de consistencia; sin valores faltantes. & 196\,566 \\
+6 & Muestra & Estratificada por año y región, con conglomerados completos. & 49\,837 \\
+7 & Selección de variables & De 35 candidatas a 18 según importancia SHAP. & 18 \\
+8 & Modelo & XGBoost con validación cruzada agrupada y 20\,\% de prueba. & 0.801 \\
+9 & Interpretación & SHAP y efectos en puntos porcentuales. & --- \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Registros en cada etapa (embudo)}
+El gráfico usa escala logarítmica (cada línea de la grilla multiplica por 10) porque los valores van de 6.3 millones a 9\,969.
+\begin{itemize}
+  \item De 6\,288\,812 filas a 341\,211 productor-año: la ENA trae varias filas por productor (una por cultivo, parcela o miembro del hogar); al agruparlas queda una sola fila.
+  \item De 341\,211 a 217\,535: se conservan los pequeños y medianos productores con encuesta completa, en los años con datos de crédito y superficie (Sección~\ref{sec:anios}).
+  \item De 217\,535 a 196\,566: limpieza de registros inconsistentes o incompletos (9.6\,\%).
+  \item De 196\,566 a 49\,837: muestra estratificada; de ella, 39\,868 para entrenar y 9\,969 para probar.
+\end{itemize}
+
+\subsection{Reglas de limpieza}
+\noindent\begin{tabularx}{\linewidth}{@{}l Y R R@{}}
+\toprule
+Regla & Por qué & Quitados & Quedan \\
+\midrule
+Edad $<18$ o $>100$ & Edad no plausible para quien conduce la finca. & 15 & 217\,520 \\
+Experiencia $>$ edad $-10$ & Implicaría trabajar de forma independiente antes de los 10 años. & 1\,644 & 215\,876 \\
+Superficie faltante & Variable clave sin dato. & 1\,385 & 214\,491 \\
+Superficie $>500$ ha & Atípico para pequeños y medianos (tierras comunales o errores). & 273 & 214\,218 \\
+Cosechada $>3\times$ total & Incoherente incluso con dos campañas al año. & 140 & 214\,078 \\
+Sin cultivos ni animales & Sin producción agropecuaria en el periodo. & 9\,685 & 204\,393 \\
+3 o más faltantes & Capítulos completos sin responder. & 2\,980 & 201\,413 \\
+Cualquier faltante & El conjunto final no tiene datos imputados. & 4\,847 & 196\,566 \\
+\bottomrule
+\end{tabularx}
+
+\noindent La regla que más registros quita es ``sin cultivos ni animales'' (9\,685): son unidades que no produjeron en el periodo y quedan fuera del objeto de estudio.
+Además, el porcentaje de cultivos con riego se fijó en 0 cuando el productor no tiene cultivos, porque ahí no es un dato perdido.
+
+\subsection{Decisiones principales}
+Cada tarjeta resume una decisión de método: los años usados (Sección~\ref{sec:anios}); limitarse a pequeños y medianos productores, porque los grandes
+no están en todos los años; medir el acceso efectivo (solicitó y obtuvo); no imputar datos; muestrear de forma estratificada; usar 18 variables, porque
+rinden igual que 35; validar por conglomerado, para que productores vecinos no estén a la vez en entrenamiento y prueba; y elegir el umbral que maximiza F1.
+
+%=====================================================================
+\section{Datos}
+
+\subsection{Acceso a crédito por año}\label{sec:anio}
+\noindent\begin{tabularx}{\linewidth}{@{}l r r Y@{}}
+\toprule
+Año & \% con crédito & Encuestados & Lectura \\
+\midrule
+2016 & 11.7 & 27\,463 & Valor más alto del periodo. \\
+2017 & 11.1 & 27\,406 & Primera caída ($-0.6$ pp). \\
+2019 & 9.0 & 26\,936 & Caída fuerte ($-2.1$ pp frente a 2017). \\
+2022 & 8.4 & 29\,241 & Punto más bajo; después de la pandemia. \\
+2023 & 9.1 & 30\,526 & Recuperación; primer año del nuevo diseño muestral. \\
+2024 & 8.7 & 37\,514 & Ligero retroceso. \\
+2025 & 9.8 & 38\,449 & Mejor valor desde 2017. \\
+\bottomrule
+\end{tabularx}
+
+\clave{entre 2016 y 2022 el acceso a crédito cayó 3.3 pp (de 11.7\,\% a 8.4\,\%), casi un tercio menos. Desde 2023 se recupera hasta 9.8\,\%,
+pero sin volver al nivel de 2016. La línea punteada marca el cambio de diseño muestral del INEI en 2023: la comparación antes y después debe tomarse con cautela.
+En todos los años, alrededor de 1 de cada 10 pequeños y medianos productores accede a crédito.}
+
+\subsection{Acceso a crédito por grupo (14 opciones del selector)}
+La línea punteada de cada gráfico es el promedio del grupo (alrededor de 9.7\,\%). ``Población'' es el porcentaje de productores en cada categoría.
+
+\subsubsection{1. Región natural}
+\begin{tabular}{@{}lrr@{}}\toprule Categoría & \% con crédito & Población \\\midrule Costa & 19.8 & 13.4\,\% \\ Selva & 13.0 & 17.8\,\% \\ Sierra & 6.8 & 68.7\,\% \\\bottomrule\end{tabular}
+
+\noindent Un productor de la Costa tiene casi tres veces más acceso que uno de la Sierra. Como la Sierra concentra al 68.7\,\% de los productores,
+es la que define el promedio nacional bajo. La Costa tiene agricultura más comercial, con riego y mercados, lo que facilita el crédito.
+
+\subsubsection{2. Sexo del productor}
+\begin{tabular}{@{}lrr@{}}\toprule Categoría & \% con crédito & Población \\\midrule Hombre & 10.8 & 68.9\,\% \\ Mujer & 7.1 & 31.1\,\% \\\bottomrule\end{tabular}
+
+\noindent Las productoras tienen 3.7 pp menos de acceso (un tercio menos). En el modelo, sin embargo, el sexo no quedó entre las 18 variables (puesto 26 de 35):
+la brecha se explica por otras diferencias, como menor superficie y menor nivel educativo de las productoras, y no por el sexo en sí.
+
+\subsubsection{3. Edad}
+\begin{tabular}{@{}lrr@{}}\toprule Categoría & \% con crédito & Población \\\midrule Menos de 35 & 11.9 & 10.0\,\% \\ 35 a 49 & 12.4 & 30.2\,\% \\ 50 a 64 & 10.8 & 34.0\,\% \\ 65 o más & 4.1 & 25.9\,\% \\\bottomrule\end{tabular}
+
+\noindent El acceso es estable hasta los 64 años y se desploma después: los mayores de 65 tienen un tercio del acceso del grupo de 35 a 49 años.
+Uno de cada cuatro productores tiene 65 años o más, así que el envejecimiento rural pesa en el promedio.
+
+\subsubsection{4. Nivel educativo}
+\begin{tabular}{@{}lrr@{}}\toprule Categoría & \% con crédito & Población \\\midrule Sin nivel / inicial & 2.9 & 11.0\,\% \\ Primaria & 7.9 & 51.2\,\% \\ Secundaria & 13.6 & 29.3\,\% \\ Superior & 15.7 & 8.5\,\% \\\bottomrule\end{tabular}
+
+\noindent El acceso crece con cada nivel: con educación superior es 5.4 veces el de quienes no tienen nivel. El mayor salto está entre primaria y secundaria (+5.7 pp).
+La mitad de los productores solo tiene primaria.
+
+\subsubsection{5. Lengua materna}
+\begin{tabular}{@{}lrr@{}}\toprule Categoría & \% con crédito & Población \\\midrule Castellano u otra & 11.8 & 57.0\,\% \\ Lengua nativa & 6.9 & 43.0\,\% \\\bottomrule\end{tabular}
+
+\noindent Quienes aprendieron quechua, aymara u otra lengua nativa tienen 4.9 pp menos de acceso. Esta brecha coincide con la de la Sierra y la de educación;
+en el modelo, la lengua quedó fuera de las 18 variables porque esas otras variables ya la recogen.
+
+\subsubsection{6. Superficie total}
+\begin{tabular}{@{}lrr@{}}\toprule Categoría & \% con crédito & Población \\\midrule Menos de 1 ha & 5.1 & 34.4\,\% \\ 1 a 3 ha & 9.4 & 27.5\,\% \\ 3 a 10 ha & 13.4 & 24.3\,\% \\ 10 a 50 ha & 15.3 & 11.6\,\% \\ 50 ha o más & 13.4 & 2.2\,\% \\\bottomrule\end{tabular}
+
+\noindent El acceso se triplica de menos de 1 ha a 10--50 ha. Por encima de 50 ha baja un poco, pero ese grupo es pequeño (2.2\,\%) y suele incluir pastos o tierras de baja productividad.
+Un tercio de los productores trabaja menos de 1 ha.
+
+\subsubsection{7. Pertenece a una asociación}
+\begin{tabular}{@{}lrr@{}}\toprule Categoría & \% con crédito & Población \\\midrule No & 8.6 & 93.6\,\% \\ Sí & 25.3 & 6.4\,\% \\\bottomrule\end{tabular}
+
+\noindent Los asociados tienen casi tres veces más acceso. Las asociaciones y cooperativas suelen gestionar crédito grupal y dar respaldo ante las entidades financieras,
+pero solo el 6.4\,\% de los productores pertenece a una.
+
+\subsubsection{8. Recibió asistencia técnica}
+\begin{tabular}{@{}lrr@{}}\toprule Categoría & \% con crédito & Población \\\midrule No & 8.8 & 95.5\,\% \\ Sí & 27.2 & 4.5\,\% \\\bottomrule\end{tabular}
+
+\noindent Es la mayor diferencia entre categorías (3.1 veces), pero solo el 4.5\,\% recibe asistencia técnica. En el modelo no quedó entre las 18 variables porque la
+capacitación y la asociatividad, muy relacionadas con ella, ya aportan esa información.
+
+\subsubsection{9. Recibió capacitación}
+\begin{tabular}{@{}lrr@{}}\toprule Categoría & \% con crédito & Población \\\midrule No & 8.5 & 91.2\,\% \\ Sí & 21.7 & 8.8\,\% \\\bottomrule\end{tabular}
+
+\noindent La capacitación se asocia con 2.6 veces más acceso. A diferencia de la asistencia técnica, sí entró al modelo, con un efecto propio de +4.4 pp.
+
+\subsubsection{10. Vende cultivos}
+\begin{tabular}{@{}lrr@{}}\toprule Categoría & \% con crédito & Población \\\midrule No & 4.9 & 37.7\,\% \\ Sí & 12.5 & 62.3\,\% \\\bottomrule\end{tabular}
+
+\noindent Quien vende parte de su cosecha tiene 2.6 veces más acceso que quien produce solo para autoconsumo: tener ingresos por ventas facilita pagar un crédito.
+
+\subsubsection{11. Vende a agroindustria o exterior}
+\begin{tabular}{@{}lrr@{}}\toprule Categoría & \% con crédito & Población \\\midrule No & 9.0 & 95.8\,\% \\ Sí & 25.6 & 4.2\,\% \\\bottomrule\end{tabular}
+
+\noindent Vender a la agroindustria o exportar se asocia con 2.8 veces más acceso; estos compradores suelen exigir volumen y calidad que requieren financiamiento.
+Es un grupo muy pequeño (4.2\,\%).
+
+\subsubsection{12. Riego tecnificado}
+\begin{tabular}{@{}lrr@{}}\toprule Categoría & \% con crédito & Población \\\midrule No & 9.5 & 88.2\,\% \\ Sí & 10.8 & 11.8\,\% \\\bottomrule\end{tabular}
+
+\noindent La diferencia es pequeña (+1.3 pp). Lo que distingue al productor con crédito no es el tipo de riego (goteo, aspersión) sino tener riego;
+por eso el modelo usa el porcentaje de cultivos con riego y no esta variable.
+
+\subsubsection{13. Usa fertilizantes}
+\begin{tabular}{@{}lrr@{}}\toprule Categoría & \% con crédito & Población \\\midrule No & 5.5 & 48.0\,\% \\ Sí & 13.6 & 52.0\,\% \\\bottomrule\end{tabular}
+
+\noindent Usar fertilizantes se asocia con 2.5 veces más acceso. La relación puede ir en ambos sentidos: el crédito suele financiar insumos como los fertilizantes.
+
+\subsubsection{14. Tiene animales}
+\begin{tabular}{@{}lrr@{}}\toprule Categoría & \% con crédito & Población \\\midrule No & 9.5 & 21.9\,\% \\ Sí & 9.7 & 78.1\,\% \\\bottomrule\end{tabular}
+
+\noindent No hay diferencia (0.2 pp). Criar animales, por sí solo, no cambia el acceso al crédito.
+
+\clave{las brechas más grandes no están en características personales sino en la forma de producir: asociarse, capacitarse, recibir asistencia técnica,
+vender a la agroindustria y usar insumos se asocian con 2.5 a 3 veces más acceso. Las brechas estructurales más amplias son la región (Costa frente a Sierra),
+la educación (5.4 veces) y la edad (desplome después de los 65).}
+
+\subsection{Acceso a crédito por departamento}
+\noindent\begin{tabularx}{\linewidth}{@{}l r Y@{}}
+\toprule
+Grupo & \% con crédito & Departamentos \\
+\midrule
+Más alto & 15--28 & Tumbes (27.8), Lambayeque (22.9), Arequipa (18.6), Piura (16.3), Tacna (16.3), San Martín (15.8), Madre de Dios (15.4), Junín (15.3) \\
+Intermedio & 9--15 & Ica (14.5), Apurímac (12.8), Ucayali (12.2), Amazonas (11.0), Lima (10.5), Pasco (9.3), Ayacucho (9.3) \\
+Bajo & 5--9 & Cajamarca (8.6), Moquegua (7.1), Huancavelica (6.6), \textbf{Puno (6.6)}, Cusco (6.0), La Libertad (5.6), Huánuco (5.6) \\
+Muy bajo & $<5$ & Áncash (3.8), Loreto (2.8) \\
+\bottomrule
+\end{tabularx}
+
+\noindent Hay una diferencia de casi 10 veces entre Tumbes y Loreto. Los departamentos costeros con agricultura de exportación encabezan la lista;
+los andinos y amazónicos ocupan la parte baja. Puno, con 6.6\,\%, está por debajo del promedio nacional (9.7\,\%). Callao aparece con 13.3\,\%,
+pero con solo 41 productores en la muestra; ese valor no es confiable.
+
+%=====================================================================
+\section{Modelo}
+
+\subsection{Métricas en datos de prueba}
+\noindent\begin{tabularx}{\linewidth}{@{}l r r Y@{}}
+\toprule
+Métrica & XGBoost & Al azar & Qué significa \\
+\midrule
+AUC-ROC & 0.801 & 0.500 & Ordena bien 8 de cada 10 pares de productores con y sin crédito. \\
+AUC-PR & 0.371 & 0.119 & Precisión promedio 3.1 veces mayor que elegir al azar. \\
+Balanced accuracy & 0.695 & 0.500 & Promedio de aciertos en ambos grupos: 54.8\,\% de los que tienen crédito y 84.2\,\% de los que no. \\
+F1 (con crédito) & 0.404 & 0.000 & Equilibrio entre precisión y recall para la clase con crédito. \\
+Precisión & 0.320 & 0.000 & De cada 100 que el modelo marca con crédito, 32 lo tienen (frente a 12 al azar). \\
+Recall & 0.548 & 0.000 & Detecta a 55 de cada 100 productores que tienen crédito. \\
+Especificidad & 0.842 & 1.000 & Reconoce correctamente a 84 de cada 100 sin crédito. \\
+MCC & 0.313 & 0.000 & Correlación entre predicción y realidad ($-1$ a 1): asociación moderada, adecuada con clases desbalanceadas. \\
+Kappa de Cohen & 0.298 & 0.000 & Acuerdo por encima del azar: moderado. \\
+Accuracy & 0.807 & 0.881 & Más bajo que el azar porque el azar dice siempre ``sin crédito'' y acierta el 88\,\% sin detectar a nadie: por eso no se usa como métrica principal. \\
+Brier & 0.089 & 0.105 & Error cuadrático de las probabilidades: menor es mejor. \\
+Log-loss & 0.298 & 0.365 & Penaliza probabilidades confiadas y erradas: menor es mejor. \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Curva ROC}
+Recorre todos los umbrales posibles y muestra la sensibilidad (eje vertical) frente a los falsos positivos (eje horizontal). La diagonal punteada es el azar.
+La curva se aleja claramente de la diagonal (área 0.801). El punto coral marca el umbral elegido (0.201): detecta el 54.8\,\% de los productores con crédito
+a costa de marcar por error al 15.8\,\% de los que no lo tienen.
+
+\subsection{Curva precisión--recall}
+Muestra cuántos de los marcados realmente tienen crédito (precisión) según cuántos se detectan (recall). La línea punteada (0.119) es la proporción con crédito, es decir, el azar.
+Con pocos productores marcados la precisión supera el 60\,\%; a medida que se busca detectar más, baja. En el umbral elegido, la precisión es 0.32 con un recall de 0.55.
+Toda la curva está por encima del azar.
+
+\subsection{Calibración}
+Compara la probabilidad que predice el modelo con lo que ocurre en la realidad, por deciles de productores:
+\begin{center}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+Decil & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 \\
+\midrule
+Predicha (\%) & 0.8 & 1.8 & 3.0 & 4.5 & 6.5 & 8.9 & 12.2 & 17.1 & 25.2 & 43.5 \\
+Real (\%) & 0.4 & 1.1 & 2.5 & 5.3 & 6.6 & 9.7 & 11.9 & 16.8 & 22.6 & 42.1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent Los puntos siguen la diagonal: cuando el modelo dice ``43.5\,\%'', el 42.1\,\% de esos productores tiene crédito. Las probabilidades se pueden leer
+directamente como probabilidades, con una ligera sobreestimación en el decil 9 (25.2 frente a 22.6).
+
+\subsection{Matriz de confusión}
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & Predice sin crédito & Predice con crédito \\
+\midrule
+Real sin crédito (8\,782) & \textbf{7\,398} (84.2\,\%) & 1\,384 (15.8\,\%) \\
+Real con crédito (1\,187) & 537 (45.2\,\%) & \textbf{650} (54.8\,\%) \\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent El modelo marca a 2\,034 productores con crédito; 650 lo tienen (32\,\%), casi tres veces la proporción general (11.9\,\%). Funciona como filtro:
+concentra a los productores con crédito, aunque se le escapan 537 (45\,\%). El umbral 0.201 se eligió en la validación cruzada para equilibrar precisión y recall.
+
+\subsection{Desempeño por año y región (5 opciones del selector)}\label{sec:desempeno}
+Cada barra es una evaluación del modelo solo con los productores de prueba de ese año o región (entre 1\,234 y 5\,732 productores), por lo que hay variación natural.
+
+\begin{center}
+\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Grupo & n & \% créd. & AUC-ROC & AUC-PR & Bal. acc. & F1 & MCC \\
+\midrule
+2016 & 1\,348 & 17.1 & 0.756 & 0.433 & 0.666 & 0.433 & 0.302 \\
+2017 & 1\,267 & 12.8 & 0.814 & 0.400 & 0.713 & 0.438 & 0.347 \\
+2019 & 1\,234 & 11.5 & 0.797 & 0.338 & 0.643 & 0.337 & 0.236 \\
+2022 & 1\,361 & 8.7 & 0.816 & 0.329 & 0.720 & 0.383 & 0.327 \\
+2023 & 1\,323 & 11.3 & 0.830 & 0.404 & 0.710 & 0.415 & 0.334 \\
+2024 & 1\,673 & 11.8 & 0.804 & 0.369 & 0.712 & 0.418 & 0.333 \\
+2025 & 1\,763 & 10.7 & 0.806 & 0.361 & 0.706 & 0.385 & 0.307 \\
+\midrule
+Costa & 2\,104 & 22.8 & 0.768 & 0.496 & 0.692 & 0.500 & 0.322 \\
+Sierra & 5\,732 & 8.2 & 0.795 & 0.276 & 0.638 & 0.318 & 0.253 \\
+Selva & 2\,133 & 11.3 & 0.759 & 0.269 & 0.645 & 0.325 & 0.223 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsubsection{AUC-ROC}
+Entre años va de 0.756 (2016) a 0.830 (2023), y seis de siete años superan 0.79. El modelo ordena bien en todos los años, incluido el periodo posterior
+al cambio de diseño muestral (2023--2025), que no lo perjudica. Por región, la Sierra tiene el AUC-ROC más alto (0.795), seguida de la Costa (0.768) y la Selva (0.759):
+aunque en la Sierra el crédito es escaso, el modelo distingue bien quién lo tiene.
+
+\subsubsection{AUC-PR}
+Esta métrica depende de cuántos tienen crédito, por eso se compara con su valor al azar (la proporción con crédito):
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Grupo & AUC-PR & Al azar (\% con crédito) & Veces el azar \\
+\midrule
+2016 & 0.433 & 0.171 & 2.5 \\
+2017 & 0.400 & 0.128 & 3.1 \\
+2019 & 0.338 & 0.115 & 2.9 \\
+2022 & 0.329 & 0.087 & \textbf{3.8} \\
+2023 & 0.404 & 0.113 & 3.6 \\
+2024 & 0.369 & 0.118 & 3.1 \\
+2025 & 0.361 & 0.107 & 3.4 \\
+\midrule
+Costa & \textbf{0.496} & 0.228 & 2.2 \\
+Sierra & 0.276 & 0.082 & \textbf{3.4} \\
+Selva & 0.269 & 0.113 & 2.4 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent En valor absoluto, 2016 y la Costa tienen el AUC-PR más alto porque ahí hay más productores con crédito. Frente al azar, en cambio,
+el modelo aporta más en 2022 (3.8 veces) y en la Sierra (3.4 veces): donde el crédito es más raro, el modelo ayuda más a encontrarlo.
+
+\subsubsection{Balanced accuracy}
+Varía entre 0.643 (2019) y 0.720 (2022). Por región, la Costa logra 0.692 y la Sierra y la Selva unos 0.64. Con el mismo umbral para todo el país,
+el modelo acierta un poco menos con los productores con crédito de la Sierra y la Selva.
+
+\subsubsection{F1 (con crédito)}
+Entre 0.337 (2019) y 0.438 (2017). La Costa alcanza 0.500, frente a 0.318 en la Sierra y 0.325 en la Selva. El F1 es más alto donde hay más productores con crédito,
+porque la precisión sube cuando la clase es más frecuente.
+
+\subsubsection{MCC}
+Entre 0.236 (2019) y 0.347 (2017); la mayoría de años está alrededor de 0.31--0.33. Por región: Costa 0.322, Sierra 0.253 y Selva 0.223.
+
+\clave{el modelo es estable en el tiempo: ninguna métrica muestra una caída sostenida, y el cambio de diseño de 2023 no lo afecta. 2019 es el año más débil en las
+métricas que dependen del umbral. Por región, el modelo ordena mejor en la Sierra (AUC-ROC) pero clasifica mejor en la Costa (F1, MCC), donde el crédito es más común.
+Un umbral propio para cada región podría mejorar la Sierra y la Selva.}
+
+\subsection{¿Cuántas variables hacen falta?}
+La curva muestra el AUC-PR en validación cruzada al usar las 5, 10, 15\ldots{} variables más importantes. Sube rápido hasta 15 variables (de 0.304 con 5 a 0.340 con 15)
+y luego se estabiliza: 18 variables dan 0.342 y las 35 dan 0.343, una diferencia menor que la variación entre pliegues ($\pm$0.008). Por eso se eligieron 18.
+
+\subsection{Variables candidatas}
+La tabla lista las 35 variables con su importancia y resultado: 18 entraron al modelo; 5 se descartaron por redundantes (años de experiencia, que repite la edad;
+pago de agua de riego y comisión de regantes, que repiten el porcentaje de cultivos con riego; vende cultivos, que repite el porcentaje vendido; y tiene animales,
+que repite el número de especies); y 12 por baja importancia (entre ellas sexo, lengua materna y asistencia técnica).
+
+%=====================================================================
+\section{Interpretación}
+
+\subsection{Importancia de cada variable}
+\noindent\begin{tabularx}{\linewidth}{@{}r l r Y@{}}
+\toprule
+\# & Variable & SHAP & Lectura \\
+\midrule
+1 & Superficie cosechada & 0.433 & La más influyente: la escala de producción. \\
+2 & Departamento & 0.335 & El lugar pesa aun a igualdad de características. \\
+3 & Edad & 0.274 & Sobre todo por la caída después de los 60--65 años. \\
+4 & Tamaño del hogar & 0.224 & Los hogares de una persona tienen mucho menos acceso. \\
+5 & Usa fertilizantes & 0.187 & Tecnificación (y posible uso del crédito). \\
+6 & Nivel educativo & 0.143 & Más educación, más acceso. \\
+7 & \% cultivos con riego & 0.139 & Producción más segura. \\
+8 & Usa plaguicidas & 0.135 & Tecnificación. \\
+9--10 & \% vendido / vende a Lima o regiones & 0.096 & Orientación al mercado. \\
+11--13 & Capacitación, región, asociación & 0.09 & Servicios y organización. \\
+14--18 & Superficie total, arriendo, parcelas, especies, precios & 0.04--0.08 & Aportes menores. \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Efecto en puntos porcentuales}\label{sec:efectos}
+Se calcula cambiando una sola variable para todos los productores y midiendo cuánto cambia, en promedio, la probabilidad de crédito.
+
+\noindent\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{6.6cm} r Y@{}}
+\toprule
+Factor & Efecto (pp) & Lectura \\
+\midrule
+Superficie cosechada 0.29 $\rightarrow$ 2.5 ha & +6.2 & Pasar de una parcela muy pequeña a una mediana es lo que más suma. \\
+Pertenece a una asociación & +5.6 & El mayor efecto de una práctica o servicio. \\
+Recibió capacitación & +4.4 & \\
+Usa fertilizantes & +4.2 & \\
+Todos los cultivos con riego (frente a ninguno) & +3.2 & \\
+Usa plaguicidas & +3.0 & \\
+Arrienda tierra & +3.0 & Quien arrienda invierte y suele necesitar financiamiento. \\
+Hogar de 2 a 4 miembros & +2.9 & \\
+Vende todo frente a nada & +2.2 & \\
+Educación de prim. incompleta a sec. completa & +1.9 & \\
+Vende a mercados regionales o Lima & +1.9 & \\
+Usa información de precios & +0.7 & Efecto pequeño. \\
+Edad de 44 a 65 años & $-2.4$ & El único efecto negativo. \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Forma del efecto (6 opciones del selector)}
+Cada gráfico muestra el aporte SHAP promedio según el valor de la variable. Sobre la línea gris (cero), la variable aumenta la probabilidad de crédito; debajo, la reduce.
+
+\subsubsection{1. Superficie cosechada}
+El aporte cae hasta su mínimo cerca de 0.18 ha ($-0.60$), sigue negativo hasta alrededor de 1.5 ha ($-0.08$) y se vuelve positivo desde unas 3 ha ($+0.31$).
+Luego sigue subiendo: $+0.66$ con 7 ha, $+0.89$ con 14 ha y $+1.26$ con más de 90 ha. Los productores casi sin cosecha (0.002 ha) quedan cerca de cero porque
+suelen dedicarse a la ganadería. \textbf{Umbral práctico: entre 1.5 y 3 ha cosechadas el efecto pasa de negativo a positivo.}
+
+\subsubsection{2. Edad}
+Los más jóvenes (29 años) tienen el aporte más alto ($+0.27$). Desciende suavemente y se mantiene positivo hasta los 60 años ($+0.09$); cruza el cero alrededor de los 63
+y cae con fuerza: $-0.42$ a los 69, $-0.82$ a los 74 y $-1.12$ a los 83 años. Una posible explicación son los límites de edad que aplican las entidades financieras.
+
+\subsubsection{3. Tamaño del hogar}
+Un hogar de una persona tiene el aporte más negativo ($-0.51$); con dos miembros sigue siendo negativo ($-0.13$). Desde tres miembros el aporte es positivo y se estabiliza
+cerca de $+0.20$. Los hogares unipersonales suelen ser de productores mayores y con menos mano de obra.
+
+\subsubsection{4. Nivel educativo}
+Sube escalón por escalón: sin nivel $-0.59$; primaria incompleta $-0.15$; primaria completa $-0.03$; secundaria completa $+0.11$; superior no universitaria completa $+0.20$.
+Con superior universitaria se estabiliza ($+0.16$). \textbf{El cambio de signo ocurre al terminar la primaria e iniciar la secundaria.}
+
+\subsubsection{5. \% cultivos con riego}
+Sin riego el aporte es $-0.15$; con la mitad de cultivos regados, $-0.05$; con todos regados, $+0.14$. El riego reduce el riesgo de perder la cosecha, lo que mejora la capacidad de pago.
+
+\subsubsection{6. \% cultivos vendidos}
+Quien no vende nada tiene un aporte de $-0.13$; el efecto se vuelve positivo cuando vende alrededor del 60\,\% de sus cultivos y llega a $+0.10$ cuando vende todo.
+La orientación al mercado ayuda, pero con un efecto menor que la escala o la edad.
+
+\subsection{Efecto del departamento a igualdad de características}
+Muestra cuánto suma o resta cada departamento después de descontar las características de sus productores (superficie, edad, educación, etc.).
+\begin{itemize}
+  \item \textbf{Efecto positivo}: Apurímac (+0.63, multiplica la razón de probabilidades por 1.9), Madre de Dios (+0.59), Arequipa (+0.38), Tumbes (+0.35), San Martín (+0.26), Lambayeque (+0.20).
+  \item \textbf{Efecto negativo}: Áncash ($-1.00$, la reduce a 0.37 veces), Loreto ($-0.82$), Huánuco ($-0.60$), La Libertad ($-0.51$), Huancavelica ($-0.41$), Lima ($-0.23$).
+  \item \textbf{Puno} tiene efecto positivo (+0.15) pese a su bajo acceso observado (6.6\,\%): sus productores tienen características desfavorables
+        (poca superficie cosechada, más edad, hogares pequeños), pero a igualdad de características Puno no está en desventaja.
+  \item \textbf{Apurímac} tiene un acceso observado medio (12.8\,\%), pero mayor que el esperado para sus productores. \textbf{Lima} es el caso contrario:
+        10.5\,\% observado, menos de lo esperado.
+\end{itemize}
+\clave{la ubicación capta factores que la encuesta no mide, como la presencia de entidades financieras o programas de crédito en la zona.
+Áncash y Loreto tienen las mayores barreras propias.}
+
+\subsection{Importancia por región}
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Variable & Costa & Sierra & Selva \\
+\midrule
+Superficie cosechada & 0.455 & 0.432 & 0.412 \\
+Departamento & 0.296 & 0.360 & 0.305 \\
+Edad & 0.243 & 0.307 & 0.216 \\
+Tamaño del hogar & 0.241 & 0.227 & 0.200 \\
+Usa fertilizantes & 0.169 & 0.182 & 0.221 \\
+Nivel educativo & 0.101 & 0.162 & 0.135 \\
+\% cultivos con riego & 0.156 & 0.124 & 0.163 \\
+Asociado & 0.075 & 0.081 & 0.118 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent La superficie cosechada es lo principal en las tres regiones. En la \textbf{Sierra} pesan más la edad (0.307), el departamento y la educación (0.162);
+en la \textbf{Selva}, el uso de fertilizantes (0.221), el riego y la asociatividad (0.118); en la \textbf{Costa}, la superficie y el tamaño del hogar.
+
+%=====================================================================
+\section{¿Por qué no se incluyeron todos los años en el modelo?}\label{sec:anios}
+La ENA tiene datos de 2014 a 2025, pero el modelo usa siete años: 2016, 2017, 2019, 2022, 2023, 2024 y 2025.
+
+\noindent\begin{tabularx}{\linewidth}{@{}l l Y@{}}
+\toprule
+Año & ¿En el modelo? & Motivo \\
+\midrule
+2014 & No & No registra la superficie total de las parcelas; además, el destino de la producción usa otra codificación. \\
+2015 & No & La superficie no está convertida a hectáreas: se registra en la unidad que declara el productor (yugadas, topos, etc.) y no puede compararse de forma confiable. \\
+2016, 2017 & Sí & Tienen todas las variables necesarias. \\
+2018 & No & No tiene la superficie en hectáreas, los años de experiencia ni el número de parcelas. \\
+2019 & Sí & Completo. \\
+2020 & --- & La ENA no se aplicó por la pandemia de COVID-19. \\
+2021 & No & El INEI aplicó un cuestionario adaptado a la pandemia, \textbf{sin el capítulo de servicios financieros}: no existe la variable de crédito.
+         De 40 variables financieras, solo una tiene datos ese año (si la asociación le facilitó crédito), y no mide el acceso individual; en su lugar hay preguntas sobre bonos COVID y cobertura de celular e internet. \\
+2022--2025 & Sí & Completos; desde 2023 con el nuevo diseño muestral (marco de áreas). \\
+\bottomrule
+\end{tabularx}
+
+\medskip\noindent\textbf{¿Por qué no rellenar esos años?} Para incluirlos habría que inventar variables completas para años enteros (por ejemplo, la superficie de todos los
+productores de 2018), lo que introduce sesgos que el modelo aprendería como si fueran reales. En 2021 ni siquiera existe la variable a predecir.
+Con los siete años completos se tienen más de 217 mil productores, suficientes para un modelo robusto.
+
+\medskip\noindent\textbf{Otras exclusiones que no son de años}: los grandes productores (empresas) quedaron fuera porque no aparecen en la muestra de 2022 y 2023 y son una población distinta;
+y se excluyeron los registros sin cuestionario principal o con datos inconsistentes (Sección~3.3).
+
+%=====================================================================
+\section{Conclusiones}
+\begin{enumerate}
+  \item Alrededor de 1 de cada 10 pequeños y medianos productores accede a crédito; el acceso cayó de 11.7\,\% (2016) a 8.4\,\% (2022) y se recupera hasta 9.8\,\% (2025).
+  \item Las brechas son grandes: la Costa triplica a la Sierra, la educación superior multiplica por 5.4 el acceso de quienes no tienen nivel y los mayores de 65 años casi quedan fuera.
+  \item El modelo XGBoost distingue bien a quienes acceden a crédito (AUC-ROC 0.801; AUC-PR 3.1 veces el azar), con probabilidades confiables y estable en todos los años.
+  \item Los factores con mayor efecto son la superficie cosechada, la asociatividad, la capacitación y el uso de insumos. La edad es el único factor que reduce el acceso, sobre todo después de los 63 años.
+  \item El bajo acceso de Puno se explica por las características de sus productores, no por la ubicación; Áncash y Loreto tienen barreras propias.
+  \item Las políticas de inclusión financiera tendrían más alcance si se enfocan en pequeños productores de la Sierra, de mayor edad y no asociados, y en fortalecer asociaciones y capacitación.
+\end{enumerate}
+
+\end{document}

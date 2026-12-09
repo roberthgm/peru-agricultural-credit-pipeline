@@ -1,0 +1,18 @@
+{
+  "params": {
+    "colsample_bytree": 0.8005575058716043,
+    "gamma": 3.540362888980227,
+    "learning_rate": 0.02097077545038924,
+    "max_depth": 4,
+    "min_child_weight": 16.852108912838144,
+    "n_estimators": 613,
+    "reg_alpha": 0.00610149136730271,
+    "reg_lambda": 0.2620503255096255,
+    "scale_pos_weight": 1.0,
+    "subsample": 0.6733618039413735
+  },
+  "umbral_f1_oof": 0.20110423862934113,
+  "cv_auc_pr": 0.35205937704281787,
+  "cv_auc_pr_sd": 0.0033984362980694223,
+  "n_iter": 40
+}

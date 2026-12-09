@@ -1,0 +1,43 @@
+# ── Datos (no se versionan: pesan GB y GitHub limita a 100 MB) ──
+data/
+1036-Modulo*/
+ENA_2014_2024_descomprimido/
+*.sav
+*.savtmp*
+*.csv
+*.parquet
+*.zip
+*.rar
+*.7z
+
+# Excepción: tablas pequeñas de documentación (diccionarios, equivalencias)
+!docs/**/*.csv
+
+# ── Modelos y salidas pesadas ──
+models/
+*.pkl
+*.joblib
+
+# ── Python ──
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+.env
+
+# ── R ──
+.Rhistory
+.RData
+.Rproj.user/
+
+# ── Sistema ──
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Trabajo aparte (LightGBM): solo local ──
+lightgbm/
+lightgbm*.tar.gz
+*.aux
+*.out

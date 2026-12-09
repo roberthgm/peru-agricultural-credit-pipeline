@@ -1,0 +1,201 @@
+\documentclass[12pt]{article}
+
+\usepackage[margin=1in]{geometry}		% For setting margins
+\usepackage{amsmath}
+\usepackage{graphics}% For Math
+\usepackage{fancyhdr}				% For fancy header/footer
+\usepackage{graphicx}				% For including figure/image
+\usepackage{cancel}				% To use the slash to cancel out stuff in work
+\usepackage[english]{babel}
+\usepackage{hyperref}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\documentclass{article}
+\usepackage{float}
+
+%%%%%%%%%%%%%%%%%%%%%%
+% Set up fancy header/footer
+\pagestyle{fancy}
+\fancyhead[LO,L]{DATA SCIENCE I}
+\fancyhead[CO,C]{FINESI}
+\fancyhead[RO,R]{\today}
+\fancyfoot[LO,L]{}
+\fancyfoot[CO,C]{\thepage}
+\fancyfoot[RO,R]{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{document}
+
+\noindent \textbf{National University of the Altiplano\\
+Faculty of Statistical Engineering and Computer Science\\
+Theacher: } Fred Torres Cruz\\
+\textbf{Author :} Roberth Carlos GONZALES MAURICIO.\\
+
+
+\noindent
+\textbf{ Predicción del acceso a crédito de pequeños y medianos productores agropecuarios del Perú con XGBoost: ENA 2016--2025}
+
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\refname}{Referencias}
+
+\bigskip
+\noindent\textbf{Resumen.} Se integraron los microdatos de la Encuesta Nacional Agropecuaria (ENA) del INEI de 2014--2024 y 2025 \cite{inei}
+(6\,288\,812 registros) en una base de una fila por productor y año, y se entrenó un clasificador XGBoost para predecir si un
+pequeño o mediano productor \emph{solicitó y obtuvo} crédito en los últimos 12 meses. Tras una limpieza en ocho reglas, una muestra
+estratificada de 49\,837 productores y la selección de 18 variables por importancia SHAP, el modelo alcanzó en un conjunto de prueba
+agrupado por conglomerado un AUC-ROC de 0.801 y un AUC-PR de 0.371 (3.1 veces el azar), con probabilidades calibradas. La escala
+de producción, el departamento, la edad, el tamaño del hogar, el uso de fertilizantes y la asociatividad son los factores más asociados al acceso.
+
+\section{Objetivo}
+Construir y validar un modelo de clasificación del acceso a crédito agropecuario con datos de la ENA, cuidando la validez de la
+evaluación (sin fuga de información y con validación agrupada) e interpretando qué características del productor se asocian al acceso.
+
+\section{Datos y procesamiento}
+El procesamiento se hizo con Python, Parquet y DuckDB, en 16 pasos documentados en una bitácora y un repositorio Git
+(scripts \texttt{src/01} a \texttt{src/10}):
+\begin{itemize}\setlength{\itemsep}{0pt}
+  \item \textbf{Conversión.} El archivo SPSS de 2014--2024 (3\,843\,598 filas, 1\,679 variables) se convirtió a Parquet por año.
+  \item \textbf{Unión.} Las 30 tablas de la ENA 2025 se cargaron en DuckDB; 1\,324 de sus 1\,329 columnas coinciden con 2014--2024.
+        Se construyó una base de \emph{productor-año} (341\,211 filas), agregando los capítulos de varias filas (cultivos, miembros del hogar)
+        y excluyendo 40\,855 llaves de 2021 sin cuestionario principal.
+  \item \textbf{Años.} 2021 no tiene el capítulo de crédito (cuestionario COVID) y 2014, 2015 y 2018 carecen de superficie en hectáreas;
+        el modelo usa 2016, 2017, 2019 y 2022--2025. En 2023 el INEI cambió el diseño muestral (de conglomerados a marco de áreas).
+\end{itemize}
+
+\begin{table}[!htb]
+\centering
+\caption{Embudo de registros.}
+\begin{tabular}{lr}
+\hline
+Paso & Registros \\
+\hline
+Registros originales (ENA 2014--2024 y 2025) & 6\,288\,812 \\
+Productor-año 2014--2025 & 341\,211 \\
+Pequeños y medianos productores con respuesta de crédito & 217\,535 \\
+Tras la limpieza profunda (sin faltantes) & 196\,566 \\
+Muestra estratificada (modelo final) & 49\,837 \\
+\quad Entrenamiento / prueba & 39\,868 / 9\,969 \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Metodología}
+\textbf{Variable objetivo.} $y=1$ si el productor solicitó y obtuvo crédito (P901 = 1 y P902 = 1); $y=0$ si no lo solicitó o le fue denegado.
+La prevalencia ponderada pasó de 11.7\,\% en 2016 a 8.4\,\% en 2022 y 9.8\,\% en 2025. Se excluyó todo el capítulo de crédito de los
+predictores para evitar fuga de información.
+
+\noindent\textbf{Limpieza y muestra.} Ocho reglas eliminaron registros inconsistentes (edad fuera de rango, experiencia mayor que edad $-$ 10,
+superficie faltante o mayor de 500 ha, superficie cosechada mayor que tres veces la total, sin producción, capítulos sin responder),
+dejando 196\,566 productores sin valores faltantes. Se tomó una muestra estratificada por año $\times$ región natural con
+conglomerados completos; su tasa de crédito ponderada (10.13\,\%) coincide con la de la población limpia (10.10\,\%).
+
+\noindent\textbf{Variables.} De 35 candidatas se eligieron 18 con el conjunto de entrenamiento: importancia SHAP en validación cruzada,
+eliminación de pares redundantes ($|\rho_{\text{Spearman}}|\ge 0.70$) y una curva de desempeño según el número de variables
+(AUC-PR de 0.342 con 18 frente a 0.343 con 35).
+
+\noindent\textbf{Modelo y validación.} XGBoost \cite{chen2016} con búsqueda aleatoria de 40 combinaciones de hiperparámetros y validación cruzada de
+5 pliegues \emph{agrupada por conglomerado} y estratificada; el 20\,\% de prueba se separó antes de todo, sin conglomerados compartidos.
+El desbalance (1 a 7.4) se trató con el umbral de decisión, elegido maximizando F1 en las predicciones fuera de muestra (0.201).
+Se reportan métricas adecuadas a clases desbalanceadas, entre ellas
+\begin{equation}
+\text{MCC}=\frac{TP\cdot TN-FP\cdot FN}{\sqrt{(TP+FP)(TP+FN)(TN+FP)(TN+FN)}}.
+\end{equation}
+La interpretación usa valores SHAP exactos (TreeSHAP) \cite{lundberg2017}, que descomponen cada predicción en log-odds como
+$\operatorname{logit}\hat p_i=\phi_0+\sum_{j=1}^{18}\phi_{ij}$, y efectos en puntos porcentuales por dependencia parcial.
+
+\section{Resultados}
+\begin{table}[!htb]
+\centering
+\caption{Desempeño en el conjunto de prueba. v1: 217\,535 productores y 35 variables; v2 (final): 49\,837 y 18.}
+\begin{tabular}{lccc}
+\hline
+Métrica & v1 & v2 (final) & Azar \\
+\hline
+AUC-ROC & 0.816 & \textbf{0.801} & 0.500 \\
+AUC-PR & 0.376 & \textbf{0.371} & 0.119 \\
+Balanced accuracy & 0.696 & \textbf{0.695} & 0.500 \\
+F1 (con crédito) & 0.420 & \textbf{0.404} & 0.000 \\
+Recall / precisión & 0.506 / 0.359 & \textbf{0.548 / 0.320} & -- \\
+MCC & 0.339 & \textbf{0.313} & 0.000 \\
+Brier & 0.099 & \textbf{0.089} & 0.105 \\
+\hline
+\end{tabular}
+\end{table}
+
+La versión final pierde poco frente a la v1 con 4.4 veces menos datos y la mitad de variables, y mejora la calibración. La validación cruzada (AUC-ROC $0.794\pm0.015$,
+AUC-PR $0.352\pm0.004$) coincide con la prueba, por lo que el resultado no es optimista. El AUC-ROC por año va de 0.756 (2016) a 0.830 (2023),
+sin deterioro tras el cambio de diseño; por región, el AUC-PR es mayor en la Costa (0.496) que en la Sierra (0.276) y la Selva (0.269),
+donde el crédito es más escaso.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{figuras/curvas_roc_pr.png}
+\caption{Curvas ROC y precisión--recall del modelo final en el conjunto de prueba (9\,969 productores).}
+\end{figure}
+
+\begin{table}[!htb]
+\centering
+\caption{Cambio medio de la probabilidad de crédito (puntos porcentuales, dependencia parcial).}
+\begin{tabular}{lr}
+\hline
+Factor & Efecto (pp) \\
+\hline
+Superficie cosechada de 0.29 a 2.5 ha (percentil 25 a 75) & +6.2 \\
+Pertenece a una asociación & +5.6 \\
+Recibió capacitación & +4.4 \\
+Usa fertilizantes & +4.2 \\
+Todos los cultivos con riego (frente a ninguno) & +3.2 \\
+Arrienda tierra / usa plaguicidas & +3.0 \\
+Hogar de 2 a 4 miembros & +2.9 \\
+Educación de primaria incompleta a secundaria completa & +1.9 \\
+Edad de 44 a 65 años & $-$2.4 \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.55\textwidth]{figuras/importancia_shap.png}
+\caption{Importancia media $|\text{SHAP}|$ de las 18 variables del modelo final.}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.88\textwidth]{figuras/dependencia_shap.png}
+\caption{Forma del efecto de las variables numéricas: aporte SHAP según el valor (línea = promedio).}
+\end{figure}
+
+La probabilidad cae claramente con menos de 1 ha cosechada y sube de forma sostenida hasta más de 10 ha; la edad no afecta hasta los
+60 años y luego reduce el acceso; los hogares de una persona tienen mucho menos acceso. A igualdad de características, el departamento
+sigue pesando: Áncash ($-1.00$), Loreto ($-0.82$) y Huánuco ($-0.60$) tienen menor acceso que el esperado y Apurímac ($+0.63$) mayor.
+Puno muestra un efecto propio positivo ($+0.15$): su bajo acceso observado (6.6\,\% frente a 9.7\,\% nacional) se explica por las
+características de sus productores y no por la ubicación.
+
+\section{Discusión y limitaciones}
+Los factores identificados coinciden con la literatura sobre acceso a crédito rural: escala productiva, capital humano y
+organización \cite{dang2019,maehara2024}. A diferencia de la mayoría de estudios con aprendizaje automático, que usan particiones aleatorias,
+aquí la validación se agrupó por conglomerado, lo que evita que productores vecinos aparezcan a la vez en entrenamiento y prueba;
+además, se reporta AUC-PR, más informativa que el AUC-ROC con clases desbalanceadas \cite{saito2015}.
+Las limitaciones son: (i) los efectos SHAP son asociaciones del modelo y algunas pueden ir en ambos sentidos (el crédito puede financiar
+fertilizantes o arriendo); (ii) los datos no son un panel, por lo que no se sigue al mismo productor entre años; (iii) el cambio de diseño
+muestral de 2023 modifica la definición de algunas variables; y (iv) la revisión bibliográfica se hizo en OpenAlex porque Scopus no estuvo disponible.
+
+\section{Conclusiones}
+XGBoost predice el acceso a crédito agropecuario con un desempeño estable (AUC-ROC 0.801, AUC-PR 3.1 veces el azar) usando solo 18 variables
+de la ENA y probabilidades calibradas. El acceso depende sobre todo de la escala de producción, la ubicación, la edad y el hogar, y se asocia
+con asociatividad, capacitación y uso de insumos, lo que orienta políticas de inclusión financiera hacia pequeños productores de la Sierra,
+de mayor edad y no asociados.
+
+\begin{thebibliography}{9}\setlength{\itemsep}{0pt}
+\bibitem{inei} INEI (2025). \emph{Encuesta Nacional Agropecuaria 2014--2024 y 2025: microdatos y diccionarios}. Instituto Nacional de Estadística e Informática, Lima.
+\bibitem{chen2016} Chen, T. y Guestrin, C. (2016). XGBoost: A scalable tree boosting system. \emph{Proceedings of the 22nd ACM SIGKDD}, 785--794.
+\bibitem{lundberg2017} Lundberg, S. M. y Lee, S.-I. (2017). A unified approach to interpreting model predictions. \emph{Advances in Neural Information Processing Systems}, 30.
+\bibitem{saito2015} Saito, T. y Rehmsmeier, M. (2015). The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets. \emph{PLoS ONE}, 10(3), e0118432.
+\bibitem{dang2019} Dang, H. D. et al. (2019). Determinants of credit demand of farmers in Lam Dong, Vietnam: A comparison of machine learning and multinomial logit. \emph{Agricultural Finance Review}. \url{https://doi.org/10.1108/afr-06-2019-0061}
+\bibitem{maehara2024} Maehara, R. et al. (2024). Predicting financial inclusion in Peru: Application of machine learning algorithms. \emph{Journal of Risk and Financial Management}, 17(1), 34. \url{https://doi.org/10.3390/jrfm17010034}
+\end{thebibliography}
+
+\end{document}

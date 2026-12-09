@@ -1,0 +1,36 @@
+variable,puesto_shap,shap_medio_abs,seleccionada,motivo,grupo,tipo,descripcion,fuente_ena
+SUP_COSECHADA_HA,1,0.46132,1,seleccionada,tierra,numérica,Superficie cosechada total (ha),P217_SUP_ha (suma por cultivo)
+DEPARTAMENTO,2,0.36738,1,seleccionada,contexto,categórica,Código de departamento,CCDD
+EDAD,3,0.30211,1,seleccionada,productor,numérica,Edad del productor (años),P1104_A (P1102 = productor)
+TAM_HOGAR,4,0.21474,1,seleccionada,hogar,numérica,Nº de miembros del hogar del productor,cap. 1100 (conteo)
+USA_FERTILIZANTES,5,0.19733,1,seleccionada,tecnología,binaria,Usa fertilizantes,P301A_14
+EDUCACION,6,0.15531,1,seleccionada,productor,ordinal,Nivel educativo 1=sin nivel … 10=superior univ. completa,P1105 (P1102 = productor)
+USA_PLAGUICIDAS,7,0.13855,1,seleccionada,tecnología,binaria,Usa plaguicidas,P301A_15
+SUP_TOTAL_HA,8,0.12184,1,seleccionada,tierra,numérica,Superficie total de sus parcelas (ha),P104_SUP_ha
+PCT_CULTIVOS_RIEGO,9,0.10408,1,seleccionada,tecnología,numérica,% de cultivos con riego (no secano),P212 por cultivo
+PCT_CULTIVOS_VENDIDOS,10,0.0983,1,seleccionada,mercado,numérica,% de cultivos de los que vendió algo,P220_1_CANT_1 por cultivo
+REGION,11,0.09797,1,seleccionada,contexto,categórica,Región natural 1=Costa 2=Sierra 3=Selva,REGION
+VENDE_LIMA_REGIONAL,12,0.0978,1,seleccionada,mercado,binaria,Vendió a mercados regionales o de Lima,"P223_2, P223_5"
+ASOCIADO,13,0.08185,1,seleccionada,servicios,binaria,"Pertenece a asociación, cooperativa o comité",P801
+EXPERIENCIA,14,0.0816,0,redundante con EDAD (Spearman 0.72),productor,numérica,Años dedicado a la actividad agropecuaria,P101
+ARRIENDA_TIERRA,15,0.07735,1,seleccionada,tierra,binaria,Pagó arrendamiento de tierras,P1001A_1 > 0
+CAPACITACION,16,0.07605,1,seleccionada,servicios,binaria,Recibió capacitación (últimos 3 años),P701
+N_PARCELAS,17,0.06776,1,seleccionada,tierra,numérica,Nº de parcelas trabajadas en el distrito (cambia de definición en 2023),P103
+N_ESPECIES_PECUARIAS,18,0.05718,1,seleccionada,pecuario,numérica,"Nº de especies pecuarias que tuvo (vacunos, ovinos, cuyes, aves…)",P401A con P402A/P404A > 0
+USA_INFO_PRECIOS,19,0.05058,1,seleccionada,servicios,binaria,Usó información de precios de venta,P707_1
+PAGA_AGUA_RIEGO,20,0.0489,0,redundante con PCT_CULTIVOS_RIEGO (Spearman 0.71),tecnología,binaria,Pagó por agua de riego,P1001A_3 > 0
+N_CULTIVOS,21,0.04799,0,fuera del top 18 (puesto 19 tras quitar redundantes),tierra,numérica,Nº de cultivos cosechados,cap. 200AB (conteo)
+LENGUA_NATIVA,22,0.04797,0,fuera del top 18 (puesto 20 tras quitar redundantes),productor,binaria,"Lengua materna quechua, aymara u otra nativa",P1106 (P1102 = productor)
+ASISTENCIA_TECNICA,23,0.04411,0,fuera del top 18 (puesto 21 tras quitar redundantes),servicios,binaria,Recibió asistencia técnica (últimos 3 años),P704
+USA_ABONOS,24,0.0425,0,fuera del top 18 (puesto 22 tras quitar redundantes),tecnología,binaria,Usa abonos,P301A_13
+COMISION_REGANTES,25,0.03673,0,redundante con PCT_CULTIVOS_RIEGO (Spearman 0.71),servicios,binaria,Usuario de comisión/junta de regantes,P810
+SEXO_MUJER,26,0.01822,0,fuera del top 18 (puesto 23 tras quitar redundantes),productor,binaria,Productora mujer,P1103 (P1102 = productor)
+VIVE_EN_PARCELA,27,0.01723,0,fuera del top 18 (puesto 24 tras quitar redundantes),hogar,binaria,Vive en alguna de sus parcelas,P1110
+VENDE_AGROIND_EXTERIOR,28,0.01541,0,fuera del top 18 (puesto 25 tras quitar redundantes),mercado,binaria,Vendió a agroindustria o mercado exterior,"P223_3, P223_4"
+ANALISIS_SUELO,29,0.01096,0,fuera del top 18 (puesto 26 tras quitar redundantes),tecnología,binaria,Realiza análisis de suelo,P301A_1
+TIENE_PECUARIO,30,0.01034,0,redundante con N_ESPECIES_PECUARIAS (Spearman 0.73),pecuario,binaria,Tuvo animales en los últimos 12 meses,P402A/P404A > 0 (cap. 400A_1)
+RIEGO_TECNIFICADO,31,0.00872,0,fuera del top 18 (puesto 27 tras quitar redundantes),tecnología,binaria,"Algún cultivo con riego tecnificado (goteo, aspersión, etc.)",P213 en 1–6
+VENDE_CULTIVOS,32,0.0055,0,redundante con PCT_CULTIVOS_VENDIDOS (Spearman 0.81),mercado,binaria,Vendió parte de su producción agrícola,P220_1_CANT_1 > 0
+MINERIA_CERCA,33,0.00542,0,fuera del top 18 (puesto 28 tras quitar redundantes),contexto,binaria,Minas en explotación cerca de sus cultivos/animales,P603
+CERTIFICACION,34,0.00252,0,fuera del top 18 (puesto 29 tras quitar redundantes),mercado,binaria,Productos con certificación de calidad,P608
+PAGA_ASISTENCIA_TEC,35,0.00219,0,fuera del top 18 (puesto 30 tras quitar redundantes),servicios,binaria,Pagó por asistencia técnica agrícola,P1001A_4 > 0

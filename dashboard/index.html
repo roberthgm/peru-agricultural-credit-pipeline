@@ -1,0 +1,307 @@
+<meta name="dash-one-writer">
+<style>
+.ena { display: grid; gap: var(--cds-gap-xl); color: var(--color-fg); font-family: var(--font-anthropic-sans); }
+.ena h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); line-height: 1.15; margin: 0; text-wrap: balance; }
+.ena h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; text-wrap: balance; }
+.ena h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0; }
+.ena p { margin: 0; max-width: 72ch; line-height: 1.5; }
+.ena-eyebrow { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); letter-spacing: .06em; text-transform: uppercase; }
+.ena-cab { display: grid; gap: var(--cds-gap-sm); }
+.ena-lead { font-size: var(--cds-font-size-body); color: var(--color-fg); }
+.ena-lead b { font-variant-numeric: tabular-nums; }
+.ena-muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+
+.ena-tabs { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs); border-bottom: 1px solid var(--color-border-line); }
+.ena-tab { appearance: none; border: 0; background: none; color: var(--color-fg-muted); font: inherit; font-size: var(--cds-font-size-body);
+  padding: var(--cds-pad-sm) var(--cds-pad-md); border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: pointer; }
+.ena-tab:hover { color: var(--color-fg); }
+.ena-tab[aria-selected="true"] { color: var(--color-fg); border-bottom-color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.ena-tab:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+
+.ena-sec { display: grid; gap: var(--cds-gap-xl); }
+.ena-bloque { display: grid; gap: var(--cds-gap-md); min-width: 0; }
+.ena-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: grid; gap: var(--cds-gap-sm); min-width: 0; align-content: start; }
+.ena-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--cds-gap-md); }
+.ena-kpi-num { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 2.1rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ena-dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--cds-gap-md); }
+.ena-tres { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--cds-gap-md); }
+
+.ena-chart { position: relative; min-height: 220px; min-width: 0; }
+.ena-chart.alto { min-height: 420px; }
+.ena-chart svg { display: block; overflow: visible; }
+.ena-chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+.ena-chart .ena-lbl { fill: var(--color-fg); }
+.ena-chart .ena-val { fill: var(--color-fg); font-variant-numeric: tabular-nums; }
+.ena-axis path, .ena-axis line { stroke: var(--cds-chart-axis); }
+.ena-grid line { stroke: var(--cds-chart-grid); }
+.ena-grid path { stroke: none; }
+.ena-ref { stroke: var(--cds-chart-reference); stroke-dasharray: 3 3; fill: none; }
+.ena-fallo { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); padding: var(--cds-pad-md) 0; }
+.ena-tt { position: absolute; pointer-events: none; z-index: 5; background: var(--cds-surface-popover); border: 1px solid var(--cds-border);
+  box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-sm);
+  font-size: var(--cds-font-size-caption); line-height: 1.4; max-width: 260px; display: grid; gap: 2px; }
+.ena-tt .t1 { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.ena-tt .t2 { color: var(--cds-text-secondary); font-variant-numeric: tabular-nums; }
+.ena-leyenda { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.ena-leyenda i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.ena-sm { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--cds-gap-lg); }
+.ena-sm h4 { margin: 0 0 var(--cds-gap-xs); font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); color: var(--color-fg); }
+
+.ena-tabla { overflow-x: auto; }
+.ena-tabla table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); }
+.ena-tabla th { text-align: left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.ena-tabla td { padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+.ena-tabla .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ena-tabla .resalta { font-weight: var(--cds-font-weight-medium); }
+.ena-pill { display: inline-block; padding: 0 8px; border-radius: 999px; border: 1px solid var(--color-border-line); font-size: var(--cds-font-size-caption); white-space: nowrap; }
+.ena-pill.si { color: var(--color-ok); border-color: currentColor; }
+
+.ena-tl { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; counter-reset: paso; }
+.ena-tl > li { display: grid; grid-template-columns: 36px 1fr; gap: var(--cds-gap-md); position: relative; padding-bottom: var(--cds-gap-lg); }
+.ena-tl > li::before { counter-increment: paso; content: counter(paso); width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--color-border-line);
+  background: var(--color-panel); display: grid; place-items: center; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; z-index: 1; }
+.ena-tl > li::after { content: ""; position: absolute; left: 14px; top: 28px; bottom: 0; width: 1px; background: var(--color-border-line); }
+.ena-tl > li:last-child::after { display: none; }
+.ena-tl-cuerpo { display: grid; gap: 4px; min-width: 0; }
+.ena-tl-meta { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: baseline; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.ena-tl-flujo { font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.ena-tl-ver { font-size: var(--cds-font-size-caption); color: var(--color-ok); }
+.ena-tl-hal { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+
+.ena-conf { display: grid; grid-template-columns: auto 1fr 1fr; gap: 4px; font-size: var(--cds-font-size-caption); align-items: stretch; }
+.ena-conf .cab { color: var(--color-fg-muted); padding: 4px; align-self: end; }
+.ena-conf .celda { border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-sm); display: grid; gap: 2px; }
+.ena-conf .celda.ok { background: color-mix(in srgb, var(--color-ok) 12%, transparent); }
+.ena-conf .n { font-size: var(--cds-font-size-heading); font-variant-numeric: tabular-nums; }
+
+.ena details { border-top: 1px solid var(--color-border-line); padding-top: var(--cds-pad-md); }
+.ena summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
+.ena dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px var(--cds-gap-md); margin: var(--cds-gap-sm) 0 0; font-size: var(--cds-font-size-caption); }
+.ena dt { font-weight: var(--cds-font-weight-medium); }
+.ena dd { margin: 0; color: var(--color-fg-muted); }
+.ena [data-dash-source-state="refreshing"] { opacity: .5; }
+@media (max-width: 520px) { .ena dl { grid-template-columns: 1fr; } .ena-kpi-num { font-size: 1.7rem; } }
+</style>
+
+<div class="ena" data-read lang="es">
+  <header class="ena-cab" id="cabecera">
+    <p class="ena-eyebrow">Encuesta Nacional Agropecuaria · INEI · Perú</p>
+    <h1>Acceso a crédito de pequeños y medianos productores agropecuarios</h1>
+    <p class="ena-lead">Con <b data-draw="lead-n" data-source="embudo" data-field="registros" data-where="clave=muestra">—</b> productores y
+      <b data-draw="lead-vars" data-source="modelo_info" data-field="valor" data-where="clave=n_variables">—</b> variables, el modelo XGBoost distingue
+      a quienes obtienen crédito con un AUC-ROC de <b data-draw="lead-auc" data-source="metricas" data-field="v2" data-where="clave=auc_roc">—</b>
+      en datos que no vio. El factor que más pesa es la
+      <b data-draw="lead-factor" data-source="shap_importancia" data-field="etiqueta" data-row="0">—</b>.</p>
+    <p class="ena-muted">ENA 2014–2024 y 2025 · años del modelo: 2016, 2017, 2019 y 2022–2025 · pequeños y medianos productores (CODIGO = 1)</p>
+  </header>
+
+  <nav class="ena-tabs" role="tablist" aria-label="Secciones">
+    <button class="ena-tab" role="tab" aria-selected="true" data-tab="resumen" id="tab-resumen">Resumen</button>
+    <button class="ena-tab" role="tab" aria-selected="false" data-tab="procedimiento" id="tab-procedimiento">Procedimiento</button>
+    <button class="ena-tab" role="tab" aria-selected="false" data-tab="datos" id="tab-datos">Datos</button>
+    <button class="ena-tab" role="tab" aria-selected="false" data-tab="modelo" id="tab-modelo">Modelo</button>
+    <button class="ena-tab" role="tab" aria-selected="false" data-tab="interpretacion" id="tab-interpretacion">Interpretación</button>
+  </nav>
+
+  <!-- ───────────── RESUMEN ───────────── -->
+  <section class="ena-sec" id="resumen" role="tabpanel" aria-labelledby="tab-resumen">
+    <div class="ena-kpis">
+      <div class="ena-card" id="kpi-registros">
+        <span class="ena-muted">Registros originales procesados</span>
+        <span class="ena-kpi-num" data-draw="kpi-registros" data-source="registros_total">—</span>
+        <span class="ena-muted">ENA 2014–2024 (SPSS) y ENA 2025 (30 tablas)</span>
+      </div>
+      <div class="ena-card" id="kpi-muestra">
+        <span class="ena-muted">Productores en el modelo final</span>
+        <span class="ena-kpi-num" data-draw="kpi-muestra" data-source="embudo" data-field="registros" data-where="clave=muestra">—</span>
+        <span class="ena-muted">Muestra estratificada tras la limpieza</span>
+      </div>
+      <div class="ena-card" id="kpi-auc">
+        <span class="ena-muted">AUC-ROC en prueba</span>
+        <span class="ena-kpi-num" data-draw="kpi-auc" data-source="metricas" data-field="v2" data-where="clave=auc_roc">—</span>
+        <span class="ena-muted">Modelo v1: <span data-draw="kpi-auc-v1" data-source="metricas" data-field="v1" data-where="clave=auc_roc">—</span> · azar: 0.5</span>
+      </div>
+      <div class="ena-card" id="kpi-aucpr">
+        <span class="ena-muted">AUC-PR en prueba</span>
+        <span class="ena-kpi-num" data-draw="kpi-aucpr" data-source="metricas" data-field="v2" data-where="clave=auc_pr">—</span>
+        <span class="ena-muted">Al azar: <span data-draw="kpi-aucpr-azar" data-source="metricas" data-field="trivial_v2" data-where="clave=auc_pr">—</span> (proporción con crédito)</span>
+      </div>
+    </div>
+    <div class="ena-dos">
+      <div class="ena-card" id="resumen-factores">
+        <h2>Lo que más cambia la probabilidad de obtener crédito</h2>
+        <p class="ena-muted">Cambio promedio en puntos porcentuales, según el modelo final (conjunto de prueba).</p>
+        <div class="ena-chart" data-draw="efectos-top" data-source="shap_efectos"></div>
+      </div>
+      <div class="ena-card" id="resumen-anio">
+        <h2>Acceso a crédito por año</h2>
+        <p class="ena-muted">% de productores que solicitaron y obtuvieron crédito, ponderado con el factor de expansión.</p>
+        <div class="ena-chart" data-draw="credito-anio" data-source="credito_anio"></div>
+      </div>
+    </div>
+    <p class="ena-muted">Los efectos describen asociaciones dentro del modelo, no causas: el crédito también puede financiar fertilizantes o el arriendo de tierra.</p>
+  </section>
+
+  <!-- ───────────── PROCEDIMIENTO ───────────── -->
+  <section class="ena-sec" id="procedimiento" role="tabpanel" aria-labelledby="tab-procedimiento" hidden>
+    <div class="ena-bloque" id="linea-tiempo">
+      <h2>Línea de tiempo de los datos</h2>
+      <p class="ena-muted">Cada paso con su script, los registros que entran y salen, cómo se verificó y qué se encontró.</p>
+      <ol class="ena-tl" data-draw="timeline" data-source="linea_tiempo"></ol>
+    </div>
+    <div class="ena-card" id="embudo">
+      <h2>Embudo de registros</h2>
+      <p class="ena-muted">Registros que quedan en cada paso. Escala logarítmica: cada línea de la grilla multiplica por 10.</p>
+      <div class="ena-chart alto" data-draw="embudo" data-source="embudo"></div>
+    </div>
+    <div class="ena-bloque" id="limpieza">
+      <h2>Reglas de limpieza profunda</h2>
+      <p class="ena-muted">Aplicadas en orden sobre el dataset de modelado; el resultado no tiene valores faltantes ni imputados.</p>
+      <div class="ena-tabla">
+        <table data-source="limpieza" data-row-key="codigo">
+          <thead><tr><th data-field="codigo">Código</th><th data-field="regla">Regla</th><th data-field="eliminados" class="num">Eliminados</th><th data-field="eliminados_con_credito" class="num">De ellos con crédito</th><th data-field="quedan" class="num">Quedan</th></tr></thead>
+          <tbody data-draw="tabla-limpieza"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="ena-bloque" id="decisiones">
+      <h2>Registro de decisiones</h2>
+      <div class="ena-tabla">
+        <table data-source="decisiones" data-row-key="codigo">
+          <thead><tr><th data-field="codigo">#</th><th data-field="decision">Decisión</th><th data-field="alternativas">Alternativas descartadas</th><th data-field="motivo">Motivo</th></tr></thead>
+          <tbody data-draw="tabla-decisiones"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── DATOS ───────────── -->
+  <section class="ena-sec" id="datos" role="tabpanel" aria-labelledby="tab-datos" hidden>
+    <p class="ena-muted">Análisis exploratorio sobre el dataset de modelado (pequeños y medianos productores, antes de la limpieza profunda). Tasas ponderadas con el factor de expansión.</p>
+    <div class="ena-card" id="datos-anio">
+      <h2>Acceso a crédito por año</h2>
+      <p class="ena-muted">La línea vertical marca el cambio de diseño muestral del INEI en 2023. No hay 2018 ni 2021 en el modelo, y la ENA no se levantó en 2020.</p>
+      <div class="ena-chart" data-draw="credito-anio" data-source="credito_anio"></div>
+    </div>
+    <div class="ena-card" id="datos-grupos">
+      <h2>Acceso a crédito según perfil, servicios y mercado</h2>
+      <p class="ena-muted">La línea punteada es el promedio de cada grupo.</p>
+      <div class="ena-sm" data-draw="grupos" data-source="credito_grupo"></div>
+    </div>
+    <div class="ena-card" id="datos-depto">
+      <h2>Acceso a crédito por departamento</h2>
+      <div class="ena-chart alto" data-draw="depto" data-source="credito_depto"></div>
+    </div>
+  </section>
+
+  <!-- ───────────── MODELO ───────────── -->
+  <section class="ena-sec" id="modelo" role="tabpanel" aria-labelledby="tab-modelo" hidden>
+    <div class="ena-bloque" id="metricas">
+      <h2>Métricas en el conjunto de prueba</h2>
+      <p class="ena-muted">v1: 217,535 productores y 35 variables. v2 (final): muestra limpia de 49,837 y 18 variables, con probabilidades calibradas. Cada versión se evalúa en su propio conjunto de prueba, agrupado por conglomerado.</p>
+      <div class="ena-tabla">
+        <table data-source="metricas" data-row-key="clave">
+          <thead><tr><th data-field="metrica">Métrica</th><th data-field="v1" class="num">v1</th><th data-field="v2" class="num">v2 (final)</th><th data-field="trivial_v2" class="num">Al azar</th></tr></thead>
+          <tbody data-draw="tabla-metricas"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="ena-dos">
+      <div class="ena-card" id="curva-roc">
+        <h2>Curva ROC</h2>
+        <p class="ena-muted">El punto marca el umbral de decisión elegido en la validación cruzada.</p>
+        <div class="ena-chart" data-draw="roc" data-source="curva_roc metricas modelo_info"></div>
+      </div>
+      <div class="ena-card" id="curva-pr">
+        <h2>Curva precisión–recall</h2>
+        <p class="ena-muted">La línea punteada es lo que lograría elegir al azar.</p>
+        <div class="ena-chart" data-draw="pr" data-source="curva_pr metricas modelo_info"></div>
+      </div>
+    </div>
+    <div class="ena-dos">
+      <div class="ena-card" id="calibracion">
+        <h2>Calibración</h2>
+        <p class="ena-muted">Probabilidad predicha frente a la proporción real con crédito, por deciles. Sobre la diagonal, las probabilidades son confiables.</p>
+        <div class="ena-chart" data-draw="calibracion" data-source="calibracion"></div>
+      </div>
+      <div class="ena-card" id="confusion">
+        <h2>Matriz de confusión</h2>
+        <p class="ena-muted">Con el umbral <b data-draw="umbral" data-source="modelo_info" data-field="valor" data-where="clave=umbral">—</b>. Porcentaje sobre cada fila (productores reales).</p>
+        <div class="ena-conf" data-draw="confusion" data-source="confusion"></div>
+      </div>
+    </div>
+    <div class="ena-bloque" id="por-grupo">
+      <h2>Desempeño por año y región</h2>
+      <div class="ena-tabla">
+        <table data-source="metricas_grupo" data-row-key="clave">
+          <thead><tr><th data-field="valor">Año / región</th><th data-field="n" class="num">Productores</th><th data-field="prevalencia" class="num">% con crédito</th><th data-field="auc_roc" class="num">AUC-ROC</th><th data-field="auc_pr" class="num">AUC-PR</th><th data-field="bal_acc" class="num">Bal. accuracy</th><th data-field="f1" class="num">F1</th><th data-field="mcc" class="num">MCC</th></tr></thead>
+          <tbody data-draw="tabla-grupo"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="ena-card" id="seleccion">
+      <h2>¿Cuántas variables hacen falta?</h2>
+      <p class="ena-muted">AUC-PR en validación cruzada según el número de predictores (ordenados por importancia SHAP, sin redundantes). La banda es ±1 desviación estándar; la línea punteada usa las 35.</p>
+      <div class="ena-chart" data-draw="seleccion" data-source="seleccion_curva"></div>
+    </div>
+    <div class="ena-bloque" id="variables">
+      <h2>Las 35 variables candidatas</h2>
+      <div class="ena-tabla">
+        <table data-source="variables" data-row-key="variable">
+          <thead><tr><th data-field="puesto_shap" class="num">Puesto</th><th data-field="variable">Variable</th><th data-field="descripcion">Descripción</th><th data-field="shap_medio_abs" class="num">Importancia SHAP</th><th data-field="seleccionada">En el modelo</th><th data-field="motivo">Motivo</th></tr></thead>
+          <tbody data-draw="tabla-variables"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── INTERPRETACIÓN ───────────── -->
+  <section class="ena-sec" id="interpretacion" role="tabpanel" aria-labelledby="tab-interpretacion" hidden>
+    <div class="ena-dos">
+      <div class="ena-card" id="importancia">
+        <h2>Importancia de cada variable</h2>
+        <p class="ena-muted">Aporte medio absoluto a la predicción (SHAP, escala log-odds), en el conjunto de prueba.</p>
+        <div class="ena-chart" data-draw="importancia" data-source="shap_importancia"></div>
+      </div>
+      <div class="ena-card" id="efectos">
+        <h2>Efecto en puntos porcentuales</h2>
+        <p class="ena-muted">Cambio promedio de la probabilidad al pasar de No a Sí, o del percentil 25 al 75.</p>
+        <div class="ena-chart" data-draw="efectos" data-source="shap_efectos"></div>
+      </div>
+    </div>
+    <div class="ena-card" id="dependencia">
+      <h2>Forma del efecto</h2>
+      <p class="ena-muted">Aporte SHAP promedio según el valor de la variable. Sobre cero aumenta la probabilidad de crédito; bajo cero la reduce.</p>
+      <div class="ena-sm" data-draw="dependencia" data-source="shap_dependencia"></div>
+    </div>
+    <div class="ena-card" id="efecto-depto">
+      <h2>Efecto del departamento a igualdad de características</h2>
+      <p class="ena-muted">SHAP medio del departamento. Puno tiene un efecto positivo: su bajo acceso observado se explica por las características de sus productores, no por la ubicación.</p>
+      <div class="ena-chart alto" data-draw="shap-depto" data-source="shap_depto"></div>
+    </div>
+    <div class="ena-bloque" id="por-region">
+      <h2>Importancia por región natural</h2>
+      <div class="ena-tabla">
+        <table data-source="shap_region" data-row-key="etiqueta">
+          <thead><tr><th data-field="etiqueta">Variable</th><th data-field="Costa" class="num">Costa</th><th data-field="Sierra" class="num">Sierra</th><th data-field="Selva" class="num">Selva</th></tr></thead>
+          <tbody data-draw="tabla-region"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <details id="definiciones">
+    <summary>Definiciones y método</summary>
+    <dl>
+      <dt>Acceso a crédito</dt><dd>Solicitó y obtuvo crédito en los últimos 12 meses (P901 = 1 y P902 = 1). 2021 no tiene el capítulo de crédito.</dd>
+      <dt>AUC-ROC</dt><dd>Probabilidad de que el modelo ponga a un productor con crédito por encima de uno sin crédito. 0.5 es azar.</dd>
+      <dt>AUC-PR</dt><dd>Precisión promedio al detectar productores con crédito. Al azar es igual a la proporción con crédito.</dd>
+      <dt>MCC</dt><dd>Correlación entre predicción y realidad (−1 a 1); robusta con clases desbalanceadas.</dd>
+      <dt>Validación</dt><dd>Prueba (20 %) y validación cruzada de 5 pliegues agrupadas por conglomerado: ningún conglomerado está a la vez en entrenamiento y prueba.</dd>
+      <dt>SHAP</dt><dd>Reparte cada predicción entre las variables. Calculado con el algoritmo exacto de XGBoost (TreeSHAP).</dd>
+      <dt>Puntos porcentuales</dt><dd>Dependencia parcial: se cambia una variable para todos los productores y se mide el cambio medio de la probabilidad.</dd>
+      <dt>Código</dt><dd>Repositorio ROBERTHGONZALES/agro-ena, scripts src/01 a src/10; bitácora en docs/bitacora_procesamiento.md.</dd>
+    </dl>
+  </details>
+</div>
+<script src="graficos.js"></script>
